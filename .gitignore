@@ -1,0 +1,27 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.local
+
+# Local databases, vector stores & logs
+data/chroma_db/
+*.db
+*.sqlite3
+*.log
+
+# Temporary & sample audio files
+test_audio*.wav
+*.tmp
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

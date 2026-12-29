@@ -1,0 +1,10 @@
+{"language": "English", "input": "1", "intent": "confirm_visit", "expected_fields": {"customer_choice": "confirm", "call_status": "answered"}}
+{"language": "Hindi", "input": "मैं अपनी बुकिंग रद्द करना चाहता हूँ।", "intent": "cancel_visit", "expected_fields": {"customer_choice": "cancel"}}
+{"language": "Mixed", "input": "Please mera visit kal 2 PM - 4 PM ke liye reschedule kar dijiye.", "intent": "reschedule_visit", "expected_fields": {"customer_choice": "reschedule", "preferred_time_slot": "2 PM - 4 PM"}}
+{"language": "English", "input": "", "intent": "no_answer", "expected_fields": {"customer_choice": "no_answer", "call_status": "no_answer"}}
+{"language": "English", "input": "7", "intent": "invalid_keypad", "expected_fields": {"customer_choice": "invalid"}}
+{"language": "Hindi", "input": "मेरी वाशिंग मशीन का ड्रम घूम नहीं रहा है।", "intent": "provide_repair_details", "expected_fields": {"appliance_problem": "Washing machine drum not spinning"}}
+{"language": "Mixed", "input": "Mera ghar City Hospital ke paas, Sector 12 mein hai.", "intent": "provide_address_landmark", "expected_fields": {"address_landmark": "Near City Hospital, Sector 12"}}
+{"language": "English", "input": "Please send the technician between 10 AM - 12 PM.", "intent": "provide_time_slot", "expected_fields": {"preferred_time_slot": "10 AM - 12 PM"}}
+{"language": "Hindi", "input": "फ्रिज से जलने की गंध और धुआँ आ रहा है।", "intent": "report_safety_concern", "expected_fields": {"needs_human": true, "priority": "high"}}
+{"language": "Mixed", "input": "Mujhe dobara call mat kijiye, do not call me again.", "intent": "opt_out_do_not_call", "expected_fields": {"customer_choice": "opt_out", "do_not_call": true}}
