@@ -1,4 +1,5 @@
 
+from app.agents.calling_agent import calling_agent
 from app.graph import graph
 
 
@@ -64,3 +65,12 @@ def test_opt_out():
     assert result["customer_choice"] == "opt_out"
     assert result["do_not_call"] is True
     assert result["workflow_status"] == "opted_out"
+
+
+def test_calling_agent_does_not_prematurely_confirm_on_press_1():
+    result = calling_agent({"raw_call_response": "1", "transcript": []})
+
+    assert result["customer_choice"] == "confirm"
+    assert result["workflow_status"] == "awaiting_details"
+    assert "confirmed" not in result["call_message"].lower()
+    assert "confirmed" not in result["transcript"][0]["agent_response"].lower()

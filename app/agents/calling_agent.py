@@ -32,7 +32,7 @@ def calling_agent(state: dict) -> dict:
     # Handle keypad choices
     elif response == "1":
         customer_choice = "confirm"
-        message = "Thank you! Your visit is confirmed."
+        message = "Thank you! Let us collect your repair details to proceed."
         workflow_status = "awaiting_details"
 
     elif response == "2":

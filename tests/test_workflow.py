@@ -35,6 +35,9 @@ def test_confirm_details_decision():
     assert result["human_reason"]
     assert result.get("human_review_ticket") is None
     assert [t["agent"] for t in result["transcript"]] == ["calling_agent", "decision_agent"]
+    assert "confirmed" not in result["call_message"].lower()
+    assert "confirmed" not in result["transcript"][0]["agent_response"].lower()
+    assert "confirmed" in result["transcript"][1]["reason"].lower()
 
 
 def test_reschedule_details_decision():
@@ -103,6 +106,8 @@ def test_urgent_safety_concern_routes_to_human_review():
     assert result["final_decision"] == "human_review"
     assert result["needs_human"] is True
     assert "safety" in result["human_reason"].lower()
+    assert "confirmed" not in result["call_message"].lower()
+    assert "confirmed" not in result["transcript"][0]["agent_response"].lower()
 
     ticket = result["human_review_ticket"]
     assert ticket["ticket_id"].startswith("HR-")
