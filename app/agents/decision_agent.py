@@ -8,9 +8,15 @@ from typing import Any, Dict, List, Optional, Tuple
 
 URGENT_SAFETY_TERMS = (
     "burning smell",
+    "burning odor",
+    "burning odour",
+    "burnt smell",
     "smoke",
     "sparks",
     "fire",
+    "overheating",
+    "overheated",
+    "hot to the touch",
     "short circuit",
     "electric shock",
     "gas leak",

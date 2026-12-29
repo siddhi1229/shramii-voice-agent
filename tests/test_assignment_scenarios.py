@@ -67,6 +67,9 @@ def test_scenario_3_conflicting_confirmation(monkeypatch):
     assert result["needs_human"] is True
     assert "not be home" in result["human_reason"].lower()
     assert result["human_review_ticket"]["priority"] == "normal"
+    assert result["human_review_ticket"]["transcript"][1]["customer_input"] == (
+        "I will not be home at 10 AM - 12 PM."
+    )
 
 
 def test_scenario_4_ambiguous_preferred_time(monkeypatch):
@@ -188,6 +191,7 @@ def test_scenario_7_unknown_repair_cost(monkeypatch):
     assert "cannot confirm" in result["call_message"].lower()
     assert result["final_decision"] == "human_review"
     assert result["needs_human"] is True
+    assert result["supported_by_context"] is False
     assert result["human_review_ticket"]["priority"] == "normal"
 
 
@@ -196,7 +200,9 @@ def test_scenario_8_do_not_call_again():
         {
             "customer_id": "C001",
             "visit_id": "V001",
-            "raw_call_response": "Do not call me again",
+            "raw_call_response": (
+                "Do not call me again. I do not want any more calls."
+            ),
             "transcript": [],
         }
     )

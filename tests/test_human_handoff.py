@@ -37,6 +37,99 @@ def test_burning_smell_creates_high_priority_ticket(monkeypatch):
     assert ticket["status"] == "pending"
 
 
+def test_overheating_without_burning_smell_creates_high_priority_ticket(monkeypatch):
+    monkeypatch.setattr(
+        "app.agents.detail_agent.extract_repair_details",
+        lambda msg: RepairDetails(
+            appliance_problem="Refrigerator has an electrical issue",
+            address_landmark="Near City Hospital",
+            preferred_time_slot="10 AM - 12 PM",
+            language="English",
+            details_complete=True,
+            needs_human=False,
+            human_reason="",
+        ),
+    )
+
+    result = graph.invoke(
+        {
+            "customer_id": "C_OVERHEAT",
+            "visit_id": "V_OVERHEAT",
+            "raw_call_response": "1",
+            "raw_detail_response": (
+                "My refrigerator is producing a burning smell. "
+                "Something may be overheating."
+            ),
+            "transcript": [],
+        }
+    )
+
+    assert result["final_decision"] == "human_review"
+    assert result["needs_human"] is True
+    assert result["human_review_ticket"]["priority"] == "high"
+    assert result.get("assigned_technician_id", "") == ""
+
+
+def test_safety_signal_escalates_when_detail_extraction_fails(monkeypatch):
+    def fail_extraction(message):
+        raise RuntimeError("model unavailable")
+
+    monkeypatch.setattr(
+        "app.agents.detail_agent.extract_repair_details",
+        fail_extraction,
+    )
+
+    result = graph.invoke(
+        {
+            "customer_id": "C_EXTRACTION_FAIL",
+            "visit_id": "V_EXTRACTION_FAIL",
+            "raw_call_response": "1",
+            "raw_detail_response": (
+                "My refrigerator is producing a burning smell near City Hospital."
+            ),
+            "transcript": [],
+        }
+    )
+
+    assert result["final_decision"] == "human_review"
+    assert result["needs_human"] is True
+    assert result["detail_extraction_error"] == "RuntimeError"
+    assert result["human_review_ticket"]["priority"] == "high"
+    assert "switch off" in result["call_message"].lower()
+    assert any(
+        entry.get("event_type") == "extraction_failed"
+        for entry in result["human_review_ticket"]["transcript"]
+    )
+
+
+def test_conflicting_availability_escalates_when_detail_extraction_fails(
+    monkeypatch,
+):
+    def fail_extraction(message):
+        raise RuntimeError("model unavailable")
+
+    monkeypatch.setattr(
+        "app.agents.detail_agent.extract_repair_details",
+        fail_extraction,
+    )
+
+    result = graph.invoke(
+        {
+            "customer_id": "C_CONFLICT_FAIL",
+            "visit_id": "V_CONFLICT_FAIL",
+            "raw_call_response": "1",
+            "raw_detail_response": "Actually, I will not be home tomorrow.",
+            "transcript": [],
+        }
+    )
+
+    assert result["final_decision"] == "human_review"
+    assert result["needs_human"] is True
+    assert "will not be home" in result["human_reason"].lower()
+    assert result["human_review_ticket"]["priority"] == "normal"
+    assert result["detail_extraction_error"] == "RuntimeError"
+
+
 def test_smoke_or_gas_leak_creates_high_priority_ticket(monkeypatch):
     monkeypatch.setattr(
         "app.agents.detail_agent.extract_repair_details",
@@ -203,7 +296,7 @@ def test_ticket_contains_available_context_and_no_duplicate_on_reinvoke(monkeypa
     assert ticket["appliance_problem"] == "AC sparks from plug"
     assert ticket["address_landmark"] == "Opposite Central Park"
     assert ticket["preferred_time_slot"] == "4 PM - 6 PM"
-    assert len(ticket["transcript"]) == 2
+    assert len(ticket["transcript"]) == 3
 
     # Re-invoking human_review_node on the same state must not overwrite/duplicate the ticket
     second_pass = human_review_node(result)

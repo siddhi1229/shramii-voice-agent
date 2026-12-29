@@ -119,6 +119,18 @@ def detail_agent(state: dict) -> dict:
         previous_transcript = list(state.get("transcript", []))
 
     customer_question = state.get("customer_question", "")
+    if customer_message.strip():
+        previous_transcript.append({
+            "agent": "customer",
+            "customer_input": customer_message,
+            "event_type": "detail_response",
+        })
+    if str(customer_question).strip() and str(customer_question).strip() != customer_message.strip():
+        previous_transcript.append({
+            "agent": "customer",
+            "customer_input": str(customer_question).strip(),
+            "event_type": "question",
+        })
 
     if not customer_message.strip() and not str(customer_question).strip():
         return {
@@ -144,6 +156,7 @@ def detail_agent(state: dict) -> dict:
             "raw_detail_response": customer_message,
             "call_message": kb_result.answer,
             "needs_human": kb_result.needs_human,
+            "supported_by_context": kb_result.supported_by_context,
             "human_reason": kb_result.human_reason,
             "transcript": previous_transcript + [transcript_entry],
             "workflow_status": (
@@ -168,15 +181,18 @@ def detail_agent(state: dict) -> dict:
             )
         return update
 
-    details = extract_repair_details(customer_message)
-
-    # Deterministic safety override:
-    # Never rely exclusively on the LLM for urgent signals.
+    # Detect safety and availability conflicts before relying on extraction.
     urgent_terms = [
         "burning smell",
+        "burning odor",
+        "burning odour",
+        "burnt smell",
         "smoke",
         "sparks",
         "fire",
+        "overheating",
+        "overheated",
+        "hot to the touch",
         "gas leak",
         "जलने की गंध",
         "धुआँ",
@@ -205,6 +221,39 @@ def detail_agent(state: dict) -> dict:
         term in normalized_message
         for term in conflict_terms
     )
+
+    try:
+        details = extract_repair_details(customer_message)
+    except Exception as exc:
+        if not urgent and not conflict:
+            raise
+
+        if urgent:
+            human_reason = "Urgent appliance safety concern"
+        else:
+            human_reason = "Conflicting availability: customer will not be home"
+        extraction_failure = type(exc).__name__
+        previous_transcript.append({
+            "agent": "detail_agent",
+            "event_type": "extraction_failed",
+            "reason": f"Detail extraction failed ({extraction_failure})",
+        })
+        result = {
+            "raw_detail_response": customer_message,
+            "details_complete": False,
+            "needs_human": True,
+            "human_reason": human_reason,
+            "detail_extraction_error": extraction_failure,
+            "workflow_status": "human_review",
+            "transcript": previous_transcript,
+        }
+        if urgent:
+            result["call_message"] = (
+                "Safety first: please switch off the appliance at the wall socket or main breaker, "
+                "keep a safe distance, and avoid touching exposed wiring. "
+                "A human agent is taking over immediately."
+            )
+        return result
 
     needs_human = details.needs_human or urgent or conflict
     details_complete = False if conflict else details.details_complete

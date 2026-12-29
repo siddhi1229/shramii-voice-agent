@@ -124,7 +124,10 @@ class MongoRepository:
 
     def get_transcripts(self, customer_id: str) -> List[Dict[str, Any]]:
         """Query transcript entries for a customer."""
-        return list(self.transcripts.find({"customer_id": customer_id}, {"_id": 0}))
+        transcripts = list(
+            self.transcripts.find({"customer_id": customer_id}, {"_id": 0})
+        )
+        return sorted(transcripts, key=lambda entry: str(entry.get("timestamp", "")))
 
     def get_extracted_details(self, customer_id: str) -> List[Dict[str, Any]]:
         """Query extracted details for a customer."""

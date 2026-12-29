@@ -15,9 +15,15 @@ from app.services.rag import retrieve_context
 
 URGENT_SAFETY_TERMS = (
     "burning smell",
+    "burning odor",
+    "burning odour",
+    "burnt smell",
     "smoke",
     "sparks",
     "fire",
+    "overheating",
+    "overheated",
+    "hot to the touch",
     "gas leak",
     "जलने की गंध",
     "धुआँ",
@@ -50,6 +56,7 @@ Answer the customer's question ONLY using the supplied retrieved context below.
 
 Strict rules:
 - Never invent prices, policies, warranty promises, or technical facts that are not in the retrieved context.
+- Do not generalize a price for one part or repair to a different part or a full appliance repair. If the requested work does not directly match a listed item, mark the answer unsupported and require human assistance.
 - If the retrieved context is insufficient to answer the question, clearly say that the information cannot be confirmed and request human assistance. Set supported_by_context to false and needs_human to true.
 - If the customer mentions a burning smell, smoke, sparks, fire, or a gas leak, prioritize safety instructions from the context and require human handoff (set needs_human to true).
 - Respond in the customer's language where possible (Hindi, English, or mixed Hindi-English).

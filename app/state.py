@@ -12,11 +12,16 @@ class VoiceAgentState(TypedDict, total=False):
     raw_detail_response: str
     audio_path: str
     do_not_call: bool
+    call_blocked: bool
+    pre_call_error: str
+    detail_extraction_error: str
     call_message: str
     response_saved: bool
     customer_id: str
     customer_name: str
     visit_id: str
+    appointment_date: str
+    customer_question: str
 
     # Calling agent
     call_status: Literal[
@@ -25,6 +30,7 @@ class VoiceAgentState(TypedDict, total=False):
         "no_answer",
         "failed"
     ]
+    pre_call_check: Literal["not_configured", "clear", "blocked", "failed"]
 
     customer_choice: Literal[
         "confirm",
@@ -45,6 +51,7 @@ class VoiceAgentState(TypedDict, total=False):
     # Extraction and validation
     language: Literal["English", "Hindi", "Mixed"]
     details_complete: bool
+    supported_by_context: bool
 
     # Decision agent
     needs_human: bool

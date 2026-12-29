@@ -1,0 +1,14 @@
+flowchart TD
+    Customer["Customer Input<br/>Keypad / Text / Audio"] --> Calling["Calling Agent"]
+    Calling --> Detail["Detail Agent"]
+    Detail --> Decision["Decision Agent"]
+
+    Detail --> Gemini["Gemini"]
+    Detail --> Chroma["ChromaDB RAG"]
+
+    Decision --> PostgreSQL[("PostgreSQL")]
+    Decision --> MongoDB[("MongoDB")]
+
+    Calling -.-> LangSmith["LangSmith Observability"]
+    Detail -.-> LangSmith
+    Decision -.-> LangSmith

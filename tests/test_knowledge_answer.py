@@ -115,6 +115,29 @@ def test_unsupported_question_requests_human_handoff(monkeypatch):
     assert result.human_reason
 
 
+def test_unsupported_compressor_repair_price_uses_chroma_context(tmp_path, monkeypatch):
+    question = "How much will it cost to repair my refrigerator compressor?"
+    response = KnowledgeAnswer(
+        answer=(
+            "I cannot confirm the cost of repairing the compressor from our "
+            "available price list. A human agent will assist you."
+        ),
+        supported_by_context=False,
+        needs_human=True,
+        human_reason="The requested compressor repair is not listed.",
+    )
+    mock_chain = _mock_llm_returning(monkeypatch, response)
+
+    result = answer_customer_question(question, persist_directory=tmp_path)
+
+    prompt_context = mock_chain.invoke.call_args[0][0]["context"]
+    assert "[Source: data/price_list.md]" in prompt_context
+    assert "compressor relay" in prompt_context.lower()
+    assert result.supported_by_context is False
+    assert result.needs_human is True
+    assert "cannot confirm" in result.answer.lower()
+
+
 def test_burning_smell_question_requires_human_handoff(monkeypatch):
     monkeypatch.setattr(
         "app.services.knowledge_answer.retrieve_context",

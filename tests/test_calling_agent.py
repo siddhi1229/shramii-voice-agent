@@ -60,11 +60,13 @@ def test_no_answer():
 
 
 def test_opt_out():
-    result = run_call("do not call me again")
+    response = "Do not call me again. I do not want any more calls."
+    result = run_call(response)
 
     assert result["customer_choice"] == "opt_out"
     assert result["do_not_call"] is True
     assert result["workflow_status"] == "opted_out"
+    assert result["transcript"][0]["customer_input"] == response
 
 
 def test_calling_agent_does_not_prematurely_confirm_on_press_1():

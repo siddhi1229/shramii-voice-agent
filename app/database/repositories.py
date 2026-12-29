@@ -51,7 +51,7 @@ class PostgresRepository:
                     customer.customer_name = customer_name
                 if phone_number:
                     customer.phone_number = phone_number
-                customer.do_not_call = do_not_call
+                customer.do_not_call = customer.do_not_call or do_not_call
             session.commit()
             session.refresh(customer)
             return customer
@@ -146,6 +146,11 @@ class PostgresRepository:
         with self.session_factory() as session:
             stmt = select(Appointment).where(Appointment.status != "cancelled")
             return list(session.scalars(stmt).all())
+
+    def list_technicians(self) -> List[Technician]:
+        """Return persisted technicians and their current availability status."""
+        with self.session_factory() as session:
+            return list(session.scalars(select(Technician)).all())
 
     def add_waiting_list_entry(
         self,
@@ -245,11 +250,6 @@ class WorkflowPersistenceService:
                 if final_decision in ("confirmed", "rescheduled"):
                     tech_id = str(state.get("assigned_technician_id") or "") or None
                     slot = str(state.get("assigned_slot") or state.get("preferred_time_slot") or "")
-                    if tech_id:
-                        self.postgres_repo.upsert_technician(
-                            technician_id=tech_id,
-                            technician_name=tech_id,
-                        )
                     self.postgres_repo.book_appointment(
                         visit_id=visit_id,
                         customer_id=customer_id,
@@ -306,7 +306,8 @@ class WorkflowPersistenceService:
                         ),
                         language=str(state.get("language") or ""),
                         event_type=str(
-                            entry.get("final_decision")
+                            entry.get("event_type")
+                            or entry.get("final_decision")
                             or entry.get("choice")
                             or (
                                 "audio_transcription"

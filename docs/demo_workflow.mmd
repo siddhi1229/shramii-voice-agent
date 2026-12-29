@@ -1,0 +1,9 @@
+flowchart TD
+    Customer["Customer<br/>Confirm / Reschedule"] --> Details["Detail extraction"]
+    Details --> Decision["Decision & availability validation"]
+
+    Decision -->|"Available and safe"| Confirmed["Appointment confirmed"]
+    Decision -->|"Urgent or needs review"| HumanReview["Human review"]
+
+    Confirmed --> Persistence[("Database persistence")]
+    HumanReview --> Persistence

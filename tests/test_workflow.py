@@ -34,10 +34,14 @@ def test_confirm_details_decision():
     assert result["assigned_slot"]
     assert result["human_reason"]
     assert result.get("human_review_ticket") is None
-    assert [t["agent"] for t in result["transcript"]] == ["calling_agent", "decision_agent"]
+    assert [t["agent"] for t in result["transcript"]] == [
+        "calling_agent",
+        "customer",
+        "decision_agent",
+    ]
     assert "confirmed" not in result["call_message"].lower()
     assert "confirmed" not in result["transcript"][0]["agent_response"].lower()
-    assert "confirmed" in result["transcript"][1]["reason"].lower()
+    assert "confirmed" in result["transcript"][2]["reason"].lower()
 
 
 def test_reschedule_details_decision():
@@ -52,7 +56,11 @@ def test_reschedule_details_decision():
     assert result["assigned_technician_id"]
     assert result["assigned_slot"]
     assert result["human_reason"]
-    assert [t["agent"] for t in result["transcript"]] == ["calling_agent", "decision_agent"]
+    assert [t["agent"] for t in result["transcript"]] == [
+        "calling_agent",
+        "customer",
+        "decision_agent",
+    ]
 
 
 def test_cancel_decision_and_waiting_list_allocation():
@@ -121,7 +129,14 @@ def test_urgent_safety_concern_routes_to_human_review():
     assert ticket["address_landmark"]
     assert ticket["preferred_time_slot"]
     assert ticket["human_reason"] == result["human_reason"]
-    assert [t["agent"] for t in ticket["transcript"]] == ["calling_agent", "decision_agent"]
+    assert [t["agent"] for t in ticket["transcript"]] == [
+        "calling_agent",
+        "customer",
+        "decision_agent",
+    ]
+    assert ticket["transcript"][1]["customer_input"] == (
+        "My washing machine has a burning smell and sparks near City Hospital at 10 AM - 12 PM."
+    )
 
 
 def test_incomplete_details_create_normal_priority_ticket():
@@ -141,4 +156,7 @@ def test_incomplete_details_create_normal_priority_ticket():
     assert ticket["customer_id"] == "C001"
     assert ticket["customer_name"] == "Aarav Sharma"
     assert ticket["human_reason"] == result["human_reason"]
-    assert len(ticket["transcript"]) == 2
+    assert len(ticket["transcript"]) == 3
+    assert ticket["transcript"][1]["customer_input"] == (
+        "My fridge is not cooling. Come sometime after lunch maybe."
+    )
